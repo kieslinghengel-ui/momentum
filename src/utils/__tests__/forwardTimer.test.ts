@@ -4,14 +4,6 @@
 
 import { ForwardTimerManager } from '../forward-timer';
 
-// Mock performance.now()
-const mockPerformanceNow = vi.fn();
-Object.defineProperty(global, 'performance', {
-  value: {
-    now: mockPerformanceNow,
-  },
-});
-
 // Mock localStorage
 const mockLocalStorage = {
   getItem: vi.fn(),
@@ -38,8 +30,8 @@ describe('ForwardTimerManager', () => {
   let currentTime: number;
 
   beforeEach(() => {
-    currentTime = 1000000; // 起始时间
-    mockPerformanceNow.mockReturnValue(currentTime);
+    currentTime = Date.UTC(2026, 0, 1);
+    vi.spyOn(Date, 'now').mockImplementation(() => currentTime);
     mockLocalStorage.getItem.mockReturnValue(null);
     mockLocalStorage.setItem.mockClear();
     mockLocalStorage.removeItem.mockClear();
@@ -58,6 +50,7 @@ describe('ForwardTimerManager', () => {
 
   afterEach(() => {
     timerManager.destroy();
+    vi.restoreAllMocks();
   });
 
   describe('基本计时功能', () => {
@@ -77,7 +70,6 @@ describe('ForwardTimerManager', () => {
 
       // 模拟时间过去5秒
       currentTime += 5000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       const elapsed = timerManager.getCurrentElapsed(sessionId);
       expect(elapsed).toBe(5);
@@ -90,14 +82,12 @@ describe('ForwardTimerManager', () => {
 
       // 运行3秒后暂停
       currentTime += 3000;
-      mockPerformanceNow.mockReturnValue(currentTime);
       timerManager.pauseTimer(sessionId);
 
       expect(timerManager.isPaused(sessionId)).toBe(true);
 
       // 暂停期间时间过去2秒
       currentTime += 2000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       // 暂停期间已用时间不应该增加
       expect(timerManager.getCurrentElapsed(sessionId)).toBe(3);
@@ -108,7 +98,6 @@ describe('ForwardTimerManager', () => {
 
       // 恢复后再运行2秒
       currentTime += 2000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       // 总已用时间应该是5秒（3秒运行 + 2秒恢复后运行）
       expect(timerManager.getCurrentElapsed(sessionId)).toBe(5);
@@ -121,7 +110,6 @@ describe('ForwardTimerManager', () => {
 
       // 运行10秒
       currentTime += 10000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       const totalElapsed = timerManager.stopTimer(sessionId);
 
@@ -139,12 +127,10 @@ describe('ForwardTimerManager', () => {
 
       // 第一个计时器运行2秒后启动第二个
       currentTime += 2000;
-      mockPerformanceNow.mockReturnValue(currentTime);
       timerManager.startTimer(sessionId2);
 
       // 再运行3秒
       currentTime += 3000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       expect(timerManager.getCurrentElapsed(sessionId1)).toBe(5);
       expect(timerManager.getCurrentElapsed(sessionId2)).toBe(3);
@@ -159,12 +145,10 @@ describe('ForwardTimerManager', () => {
 
       // 运行2秒后暂停第一个计时器
       currentTime += 2000;
-      mockPerformanceNow.mockReturnValue(currentTime);
       timerManager.pauseTimer(sessionId1);
 
       // 再运行3秒
       currentTime += 3000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       expect(timerManager.getCurrentElapsed(sessionId1)).toBe(2);
       expect(timerManager.getCurrentElapsed(sessionId2)).toBe(5);
@@ -200,6 +184,7 @@ describe('ForwardTimerManager', () => {
       const restored = timerManager.restoreTimerState(sessionId);
 
       expect(restored).toBe(true);
+      expect(timerManager.getCurrentElapsed(sessionId)).toBe(5);
       expect(timerManager.hasTimer(sessionId)).toBe(true);
     });
 
@@ -263,7 +248,6 @@ describe('ForwardTimerManager', () => {
 
       // 运行3秒
       currentTime += 3000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       // 重新启动应该重置计时器
       timerManager.startTimer(sessionId);
@@ -294,12 +278,10 @@ describe('ForwardTimerManager', () => {
 
       // 模拟时间异常情况
       currentTime = 1000000;
-      mockPerformanceNow.mockReturnValue(currentTime);
       timerManager.startTimer(sessionId);
 
       // 模拟时间倒退
       currentTime = 500000;
-      mockPerformanceNow.mockReturnValue(currentTime);
 
       const elapsed = timerManager.getCurrentElapsed(sessionId);
       expect(elapsed).toBeGreaterThanOrEqual(0);
