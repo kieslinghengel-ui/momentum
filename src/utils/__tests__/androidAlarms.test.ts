@@ -1,13 +1,15 @@
 import { it, expect, vi } from 'vitest';
-import { syncAndroidAlarms } from '../androidAlarms';
-import { invokeCommand } from '../tauri-bridge';
+import { invoke as invokeCommand } from '@tauri-apps/api/core';
 import { cancel } from '@tauri-apps/plugin-notification';
-vi.mock('../tauri-bridge', () => ({ invokeCommand: vi.fn(async () => null) }));
+vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(async () => null) }));
 vi.mock('@tauri-apps/plugin-notification', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tauri-apps/plugin-notification')>()),
   cancel: vi.fn(async () => {}),
 }));
 it('arms a session and daily reminder, then cancels both without duplicates', async () => {
+  Object.assign(window, { __TAURI_INTERNALS__: {} });
+  const { syncAndroidAlarms } = await import('../androidAlarms');
+  Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
   const at = Date.now() + 60000;
   const daily = {
     key: 'one',
