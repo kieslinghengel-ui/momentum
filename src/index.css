@@ -578,3 +578,55 @@ body:has(.phone-shell) [aria-modal='true'] button:not([role='switch']) {
     padding: 0.4rem 0 max(0.4rem, env(safe-area-inset-bottom));
   }
 }
+
+.phone-shell .focus-paused {
+  filter: none;
+}
+.phone-shell .focus-paused .timer-face {
+  color: var(--color-muted);
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 540px) {
+  .phone-shell :is(.focus-running, .focus-paused) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+    padding-block: 0.75rem;
+    align-content: center;
+    justify-items: center;
+  }
+  .phone-shell :is(.focus-running, .focus-paused) > .relative.z-10 {
+    display: contents;
+  }
+  .phone-shell :is(.focus-running, .focus-paused) header {
+    width: 100%;
+    min-width: 0;
+    grid-area: 1/2;
+    align-self: end;
+    padding-bottom: 0.65rem;
+    margin: 0;
+  }
+  .phone-shell :is(.focus-running, .focus-paused) header h1 {
+    font-size: 1.25rem;
+  }
+  .phone-shell :is(.focus-running, .focus-paused) section {
+    width: 100%;
+    min-width: 0;
+    grid-area: 1/1/4/2;
+    margin: 0;
+  }
+  .phone-shell :is(.focus-running, .focus-paused) .timer-face {
+    margin: 0 auto 0.75rem;
+  }
+  .phone-shell :is(.focus-running, .focus-paused) .timer-face + div {
+    margin-bottom: 0.75rem;
+  }
+  .phone-shell .focus-interrupt {
+    grid-area: 3/2;
+    margin: 0;
+    align-self: start;
+  }
+  .phone-shell .focus-paused > .relative.z-10 > .flex {
+    grid-row: 2/4;
+    align-self: start;
+  }
+}
