@@ -1038,6 +1038,7 @@ export const zhTranslations = {
   'importUnitsModal.importUnitsModalView.allUnitsAreAlreadyInAGroup':
     '所有单元都已在任务群中',
   'importUnitsModal.importUnitsModalView.import': '导入',
+  'mobile.mobileBottomNav.idle': '暂无专注',
   'mobile.mobileBottomNav.home': '首页',
   'mobile.mobileBottomNav.focus': '专注',
   'mobile.mobileBottomNav.rsip': 'RSIP',

@@ -65,7 +65,12 @@ export function useChainDetail({
   const notifications = useSystemNotificationState();
   const reminder: ReminderSettings = {
     time: reminderTimes[chain.id] ?? null,
-    support: isTauriMobile ? 'none' : isTauri ? 'native' : 'web',
+    support:
+      isTauriMobile && !/Android/i.test(navigator.userAgent)
+        ? 'none'
+        : isTauri
+          ? 'native'
+          : 'web',
     canNotify: notifications.enabled && notifications.permission === 'granted',
     onChange: (time) => setDailyReminderTime(chain.id, time),
   };

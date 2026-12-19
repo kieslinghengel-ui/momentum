@@ -84,7 +84,7 @@ export function PetWidget({
         <button
           type="button"
           onClick={() => setShowCreationDialog(true)}
-          className="fixed right-4 bottom-4 z-40 flex items-center gap-3 rounded-full border border-line/60 bg-surface/90 px-3 py-2 shadow-lg shadow-black/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-xl"
+          className="pet-entry fixed right-4 bottom-4 z-40 flex items-center gap-3 rounded-full border border-line/60 bg-surface/90 px-3 py-2 shadow-lg shadow-black/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-xl"
           title={t('pet.widget.petWidget.adoptAPet')}
           aria-label={t('pet.widget.petWidget.adoptAPet')}
         >
@@ -105,8 +105,12 @@ export function PetWidget({
       {pet && currentPosition && (
         <div
           ref={widgetRef}
-          className={`fixed z-40 select-none ${isDragging ? 'transition-none' : 'transition duration-200'} ${pet.isMinimized ? '' : 'w-36 sm:w-44 md:w-52'} ${isDragging ? 'scale-105 cursor-grabbing' : 'cursor-default'} `}
+          className={`pet-float fixed z-40 select-none ${isDragging ? 'transition-none' : 'transition duration-200'} ${pet.isMinimized ? '' : 'w-36 sm:w-44 md:w-52'} ${isDragging ? 'scale-105 cursor-grabbing' : 'cursor-default'} `}
           style={{
+            ...{
+              '--pet-x': `${currentPosition.x}%`,
+              '--pet-y': `${currentPosition.y}%`,
+            },
             left: `${currentPosition.x}%`,
             top: `${currentPosition.y}%`,
             willChange: isDragging ? 'left, top' : undefined,

@@ -198,6 +198,51 @@ describe('useFocusTimers', () => {
     expect(soundBoundary.playTimerFinished).toHaveBeenCalledTimes(2);
   });
 
+  it('restores paused remaining time when reopening the view', () => {
+    const session = createSession({
+      duration: 25,
+      isPaused: true,
+      startedAt: new Date(NOW.getTime() - 360000),
+      pausedAt: new Date(NOW.getTime() - 60000),
+    });
+    const { result } = renderHook(
+      () =>
+        useFocusTimers({
+          session,
+          chain: createChain(),
+          isDurationless: false,
+          storage: createLocalStorageMock(),
+          onTimeUp: vi.fn(),
+        }),
+      { wrapper },
+    );
+    expect(result.current.timeRemaining).toBe(1200);
+  });
+
+  it('reconstructs a forward timer after WebView recreation', async () => {
+    const session = createSession({
+      duration: 0,
+      startedAt: new Date(NOW.getTime() - 360000),
+      totalPausedTime: 60000,
+    });
+    const storage = createLocalStorageMock();
+    const { result } = renderHook(
+      () =>
+        useFocusTimers({
+          session,
+          chain: createChain(),
+          isDurationless: true,
+          storage,
+          onTimeUp: vi.fn(),
+        }),
+      { wrapper },
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.forwardElapsedSeconds).toBe(300);
+  });
+
   it('stops timed-session effects after unmount', async () => {
     const onTimeUp = vi.fn();
     const { unmount } = renderHook(

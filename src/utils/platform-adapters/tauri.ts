@@ -4,6 +4,19 @@ import { isTauriMobile } from '../platform';
 
 type PermissionState = 'default' | 'granted' | 'denied';
 
+// The JS plugin can return the stale WebView Notification.permission after
+// the user changes a grant in Android Settings. Query native state directly.
+async function mobileGranted() {
+  if (/Android/i.test(navigator.userAgent)) {
+    return await invokeCommand<boolean>(
+      'plugin:notification|is_permission_granted',
+    );
+  }
+  return (
+    await import('@tauri-apps/plugin-notification')
+  ).isPermissionGranted();
+}
+
 let cachedPermissionState: PermissionState = 'default';
 
 export const tauriNotificationAdapter: PlatformNotificationAdapter = {
@@ -24,13 +37,12 @@ export const tauriNotificationAdapter: PlatformNotificationAdapter = {
       return 'granted';
     }
 
-    const { isPermissionGranted } =
-      await import('@tauri-apps/plugin-notification');
-    const granted = await isPermissionGranted();
+    const granted = await mobileGranted();
     if (granted) {
       cachedPermissionState = 'granted';
       return 'granted';
     }
+    if (cachedPermissionState === 'granted') cachedPermissionState = 'denied';
     return cachedPermissionState;
   },
 
@@ -40,9 +52,9 @@ export const tauriNotificationAdapter: PlatformNotificationAdapter = {
       return 'granted';
     }
 
-    const { isPermissionGranted, requestPermission } =
+    const { requestPermission } =
       await import('@tauri-apps/plugin-notification');
-    const granted = await isPermissionGranted();
+    const granted = await mobileGranted();
     if (granted) {
       cachedPermissionState = 'granted';
       return 'granted';

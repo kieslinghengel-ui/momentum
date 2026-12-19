@@ -55,7 +55,7 @@ export function FocusTimerPanel({
           t,
         })}
       </p>
-      <div className="relative mb-8 flex items-center justify-center py-4">
+      <div className="timer-face relative mb-8 flex items-center justify-center py-4">
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"

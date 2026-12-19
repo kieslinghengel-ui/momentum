@@ -377,3 +377,204 @@
 .chain-card-item {
   content-visibility: visible;
 }
+
+/* Handset layouts follow the current viewport, including keyboard and rotation. */
+.phone-shell {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  overflow-wrap: anywhere;
+}
+.phone-shell:has(.phone-nav) {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+}
+.phone-nav {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  box-shadow: 0 -4px 20px rgb(15 23 42 / 0.06);
+}
+.phone-nav button {
+  min-height: 56px;
+  margin: 4px;
+  border-radius: 16px;
+}
+.phone-nav [aria-current='page'] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.phone-nav button:disabled {
+  opacity: 0.55;
+}
+.phone-shell .pet-entry {
+  position: static;
+  display: flex;
+  margin: 1rem auto;
+}
+.phone-shell .pet-float {
+  left: clamp(4px, var(--pet-x), calc(100% - 12rem)) !important;
+  top: clamp(
+    env(safe-area-inset-top),
+    var(--pet-y),
+    calc(100dvh - 19rem - env(safe-area-inset-bottom))
+  ) !important;
+  max-height: calc(100dvh - 6rem - env(safe-area-inset-bottom));
+  overflow: auto;
+}
+.phone-shell .focus-fullscreen {
+  display: none;
+}
+.phone-shell :is(.focus-running, .focus-paused) {
+  min-height: calc(
+    100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  flex-direction: column;
+  padding-block: 1.25rem;
+  overflow: visible;
+}
+.phone-shell :is(.focus-running, .focus-paused) header {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+}
+.phone-shell .timer-face {
+  height: min(72vw, 32dvh, 280px);
+  margin: 1rem auto;
+}
+.phone-shell .timer-face svg {
+  width: min(72vw, 32dvh, 280px);
+  height: auto;
+}
+.phone-shell .focus-timer-value {
+  font-size: clamp(2rem, min(11vw, 7dvh), 4.5rem);
+  padding: 0;
+  white-space: nowrap;
+}
+.phone-shell .focus-interrupt {
+  position: static;
+  margin-top: 1.25rem;
+}
+.phone-shell .focus-interrupt span:last-child {
+  display: inline;
+}
+.phone-shell .focus-interrupt button {
+  touch-action: none;
+  user-select: none;
+}
+.phone-shell .chain-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.phone-shell .chain-actions button {
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  white-space: normal;
+  padding-inline: 0.4rem;
+}
+.phone-shell
+  button:not([role='switch']):not([role='radio']):not([role='checkbox']),
+.phone-shell input[type='time'] {
+  min-height: 44px;
+  min-width: 44px;
+}
+.phone-shell button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+body:has(.phone-shell) .fixed.inset-0.z-50 {
+  padding: max(0.75rem, env(safe-area-inset-top))
+    max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  align-items: safe center;
+}
+body:has(.phone-shell) .fixed.inset-0.z-50 > :not(.absolute) {
+  max-height: calc(
+    100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  max-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body:has(.phone-shell) [aria-modal='true'] button:not([role='switch']) {
+  min-height: 44px;
+  min-width: 44px;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .phone-nav button {
+    flex-direction: row;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+  .phone-shell .chain-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .phone-shell .timer-face {
+    height: 8rem;
+  }
+  .phone-shell .timer-face svg {
+    height: 8rem;
+    width: 8rem;
+  }
+  .phone-shell .focus-timer-value {
+    font-size: 2rem;
+  }
+}
+
+.phone-shell [data-testid='dashboard-topbar'] {
+  margin-bottom: 1rem;
+}
+.phone-shell [data-testid='dashboard-empty-state'] {
+  padding-block: 1rem;
+}
+.phone-shell [data-testid='dashboard-empty-state'] > div {
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+}
+.phone-shell [data-testid='dashboard-empty-state'] h2 {
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+.phone-shell [data-testid='dashboard-empty-state'] p {
+  margin-bottom: 1rem;
+  line-height: 1.55;
+}
+.phone-shell [data-testid='dashboard-empty-state'] button {
+  min-height: 48px;
+}
+.phone-shell [data-testid='dashboard-empty-state'] .flex-col {
+  flex-wrap: wrap;
+}
+.phone-shell:has(.fixed.inset-0.z-50) .phone-nav {
+  visibility: hidden;
+}
+
+.phone-shell .phone-nav button:disabled {
+  color: var(--color-muted);
+  opacity: 0.8;
+}
+.phone-shell .editor-surface :is(input, textarea, button) {
+  scroll-margin-block: 5rem;
+}
+.phone-shell [aria-labelledby='account-modal-title'] > div:first-child {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  z-index: 2;
+  padding: 1rem;
+}
+.phone-shell [role='switch']::before {
+  content: '';
+  position: absolute;
+  inset: -10px -3px;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .phone-shell .editor-surface h1 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+  .phone-shell .editor-surface:not([data-keyboard-open]) .action-buttons {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    background: var(--color-surface);
+    padding: 0.4rem 0 max(0.4rem, env(safe-area-inset-bottom));
+  }
+}

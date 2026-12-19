@@ -49,6 +49,7 @@ export function useAppShellBootstrap(
   useDailyReminderScheduler(
     state.chains,
     isInitialized && !isLoadingData && !loadError,
+    state.activeSession,
   );
   const remoteChanges = useRemoteChangeNotice(
     storage,

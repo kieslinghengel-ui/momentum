@@ -66,7 +66,7 @@ export function MobileBottomNav({
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-line/60 bg-surface/95 backdrop-blur-md"
+      className="phone-nav fixed inset-x-0 bottom-0 z-30 border-t border-line/60 bg-surface/95 backdrop-blur-md"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label={t('mobile.mobileBottomNav.bottomNavigation')}
     >
@@ -86,7 +86,9 @@ export function MobileBottomNav({
               className={`flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 transition-colors ${colorClass}`}
             >
               <Icon size={20} aria-hidden="true" />
-              <span className="text-[10px] font-medium">{tab.label}</span>
+              <span className="text-xs font-medium">
+                {disabled ? t('mobile.mobileBottomNav.idle') : tab.label}
+              </span>
             </button>
           );
         })}

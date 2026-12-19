@@ -26,7 +26,7 @@ export function FocusSessionHeader({
 
   return (
     <>
-      <div className="fixed top-4 right-4 z-20">
+      <div className="focus-fullscreen fixed top-4 right-4 z-20">
         <button
           type="button"
           onClick={isFullscreen ? onExitFullscreen : onEnterFullscreen}

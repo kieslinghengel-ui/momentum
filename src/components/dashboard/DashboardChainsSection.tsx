@@ -67,7 +67,7 @@ const DashboardChainsSectionComponent: React.FC<
           )}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="chain-actions flex flex-wrap items-center gap-2">
         <Button
           onClick={onCreateChain}
           aria-label={t('dashboard.dashboardChainsSection.newChain')}

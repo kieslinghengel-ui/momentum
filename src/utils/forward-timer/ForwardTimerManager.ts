@@ -41,7 +41,7 @@ export class ForwardTimerManager {
   private setupVisibilityHandler(): void {
     if (typeof document !== 'undefined') {
       this.visibilityHandler = () => {
-        const now = performance.now();
+        const now = Date.now();
 
         if (document.hidden) {
           this.timers.forEach((timer) => {
@@ -72,25 +72,18 @@ export class ForwardTimerManager {
    * 开始正向计时
    * @param sessionId 会话ID
    */
-  startTimer(sessionId: string): void {
-    const now = performance.now();
-
-    if (this.timers.has(sessionId)) {
-      const existingTimer = this.timers.get(sessionId)!;
-      existingTimer.startTime = now;
-      existingTimer.pausedTime = 0;
-      existingTimer.totalPausedDuration = 0;
-      existingTimer.isPaused = false;
-      existingTimer.lastVisibilityChange = undefined;
-    } else {
-      this.timers.set(sessionId, {
-        startTime: now,
-        pausedTime: 0,
-        totalPausedDuration: 0,
-        isPaused: false,
-      });
-    }
-
+  startTimer(
+    sessionId: string,
+    startedAt = Date.now(),
+    pausedMs = 0,
+    pausedAt?: number,
+  ): void {
+    this.timers.set(sessionId, {
+      startTime: startedAt,
+      pausedTime: pausedAt ?? 0,
+      totalPausedDuration: pausedMs,
+      isPaused: pausedAt !== undefined,
+    });
     this.persistTimerState(sessionId);
   }
 
@@ -102,7 +95,7 @@ export class ForwardTimerManager {
     const timer = this.timers.get(sessionId);
     if (!timer || timer.isPaused) return;
 
-    const now = performance.now();
+    const now = Date.now();
     timer.pausedTime = now;
     timer.isPaused = true;
 
@@ -117,7 +110,7 @@ export class ForwardTimerManager {
     const timer = this.timers.get(sessionId);
     if (!timer || !timer.isPaused) return;
 
-    const now = performance.now();
+    const now = Date.now();
     const pauseDuration = now - timer.pausedTime;
     timer.totalPausedDuration += pauseDuration;
     timer.isPaused = false;
@@ -150,7 +143,7 @@ export class ForwardTimerManager {
     const timer = this.timers.get(sessionId);
     if (!timer) return 0;
 
-    const now = performance.now();
+    const now = Date.now();
     let elapsedTime: number;
 
     if (timer.isPaused) {
@@ -218,7 +211,7 @@ export class ForwardTimerManager {
    */
   restoreTimerState(sessionId: string): boolean {
     const data = localPreferences.getTimerState(sessionId);
-    if (!data) return false;
+    if (!data || data.startTime < 1_000_000_000_000) return false; // Legacy performance.now() values are relative to a lost WebView.
 
     if (Date.now() - data.timestamp > 24 * 60 * 60 * 1000) {
       localPreferences.clearTimerState(sessionId);

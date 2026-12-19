@@ -1095,6 +1095,7 @@ export const enTranslations = {
   'importUnitsModal.importUnitsModalView.allUnitsAreAlreadyInAGroup':
     'All units are already in a group',
   'importUnitsModal.importUnitsModalView.import': 'Import',
+  'mobile.mobileBottomNav.idle': 'No session',
   'mobile.mobileBottomNav.home': 'Home',
   'mobile.mobileBottomNav.focus': 'Focus',
   'mobile.mobileBottomNav.rsip': 'RSIP',

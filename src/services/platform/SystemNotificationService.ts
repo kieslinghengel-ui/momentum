@@ -52,8 +52,8 @@ class SystemNotificationService {
   private listeners = new Set<Listener>();
   private initPromise: Promise<SystemNotificationState> | null = null;
 
-  async init(): Promise<SystemNotificationState> {
-    if (this.state.initialized) {
+  async init(refresh = false): Promise<SystemNotificationState> {
+    if (this.state.initialized && !refresh) {
       return this.state;
     }
     if (this.initPromise) {

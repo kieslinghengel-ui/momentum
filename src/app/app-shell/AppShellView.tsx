@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState, lazy } from 'react';
 import { ChainTagsContext } from '../../components/chain-tags/ChainTagsContext';
 import { Dashboard } from '../../components/Dashboard';
 import { MobileBottomNav } from '../../components/mobile/MobileBottomNav';
@@ -24,6 +24,9 @@ import {
 } from './lazyViews';
 import { Button } from '../../components/Button';
 
+const PhoneSettings = lazy(async () => ({
+  default: (await import('../../components/AccountModal')).AccountModal,
+}));
 export function AppShellView({
   app,
   tags,
@@ -33,6 +36,7 @@ export function AppShellView({
   pet,
 }: AppShellViewProps) {
   const { t } = useI18n();
+  const [phoneSettings, setPhoneSettings] = useState(false);
   const shouldShowPetWidget =
     app.isInitialized && !app.loadError && app.currentView === 'dashboard';
 
@@ -271,6 +275,7 @@ export function AppShellView({
   return (
     <ChainTagsContext.Provider value={tags}>
       <div
+        className={isTauriMobile ? 'phone-shell' : undefined}
         style={
           isTauriMobile
             ? {
@@ -336,12 +341,17 @@ export function AppShellView({
           </Suspense>
         )}
 
-        {isTauriMobile && (
+        {phoneSettings && (
+          <Suspense fallback={<LoadingFallback />}>
+            <PhoneSettings isOpen onClose={() => setPhoneSettings(false)} />
+          </Suspense>
+        )}
+        {isTauriMobile && !phoneSettings && (
           <MobileBottomNav
             currentView={app.currentView}
             hasActiveSession={app.hasActiveSession}
             onNavigate={app.onNavigateToView}
-            onOpenSettings={() => undefined}
+            onOpenSettings={() => setPhoneSettings(true)}
           />
         )}
       </div>

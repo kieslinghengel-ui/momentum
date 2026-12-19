@@ -56,9 +56,16 @@ export function useFocusTimers({
 
     const sessionId = `${session.chainId}_${session.startedAt.getTime()}`;
 
-    if (!forwardTimerManager.hasTimer(sessionId)) {
-      forwardTimerManager.startTimer(sessionId);
-    }
+    // The persisted session is authoritative even after WebView recreation.
+    if (!forwardTimerManager.hasTimer(sessionId))
+      forwardTimerManager.startTimer(
+        sessionId,
+        session.startedAt.getTime(),
+        session.totalPausedTime,
+        session.isPaused
+          ? (session.pausedAt?.getTime() ?? Date.now())
+          : undefined,
+      );
 
     const updateForwardTimer = () => {
       if (session.isPaused && !forwardTimerManager.isPaused(sessionId)) {
@@ -112,10 +119,9 @@ export function useFocusTimers({
     };
 
     const updateTimer = () => {
-      if (session.isPaused) return;
-
       const remaining = calculateTimeRemainingSeconds();
       setTimeRemaining(remaining);
+      if (session.isPaused) return;
 
       if (
         notificationThresholdSeconds &&

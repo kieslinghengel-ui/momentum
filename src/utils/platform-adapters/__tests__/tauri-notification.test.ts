@@ -71,6 +71,38 @@ describe('tauri notification adapter', () => {
     expect(loaded.requestPermission).toHaveBeenCalledTimes(1);
   });
 
+  it('does not trust a cached grant after revocation', async () => {
+    const loaded = await loadAdapter({
+      isTauriMobile: true,
+      permissionGranted: true,
+    });
+    expect(await loaded.adapter.getPermissionState()).toBe('granted');
+    loaded.isPermissionGranted.mockResolvedValue(false);
+    expect(await loaded.adapter.getPermissionState()).toBe('denied');
+  });
+
+  it('queries the native grant even if the WebView cache is stale', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Android 13');
+    try {
+      const loaded = await loadAdapter({
+        isTauriMobile: true,
+        permissionGranted: true,
+      });
+      const native = loaded.invokeCommand as unknown as ReturnType<
+        typeof vi.fn
+      >;
+      native.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      expect(await loaded.adapter.getPermissionState()).toBe('granted');
+      expect(await loaded.adapter.getPermissionState()).toBe('denied');
+      expect(native).toHaveBeenCalledWith(
+        'plugin:notification|is_permission_granted',
+      );
+    } finally {
+      agent.mockRestore();
+    }
+  });
   it('sends notifications through tauri command bridge', async () => {
     const loaded = await loadAdapter({
       isTauriMobile: false,
